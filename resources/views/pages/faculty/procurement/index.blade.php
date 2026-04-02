@@ -1,0 +1,56 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h1 class="text-xl font-semibold">วัตถุดิบและบริการ (Procurement)</h1>
+            @unless($readOnly)
+                <a href="{{ route('faculty.procurement.create') }}" class="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">เพิ่มรายการ</a>
+            @endunless
+        </div>
+    </x-slot>
+
+    <x-mu-import-export-stub :importRoute="route('faculty.procurement.import')" section="procurement" />
+
+    <form method="GET" class="mb-4 flex flex-wrap gap-2">
+        <input type="search" name="q" value="{{ request('q') }}" placeholder="ค้นหาชื่อรายการ" class="rounded-lg border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-800" />
+        <button type="submit" class="rounded-lg bg-gray-800 px-3 py-2 text-sm text-white hover:bg-gray-900">ค้นหา</button>
+    </form>
+
+    <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead class="bg-gray-50 text-left dark:bg-gray-800">
+                    <tr>
+                        <th class="px-4 py-3"><a href="{{ request()->fullUrlWithQuery(['sort'=>'name','dir'=>request('sort')==='name'&&request('dir')==='asc'?'desc':'asc']) }}">ชื่อรายการ</a></th>
+                        <th class="px-4 py-3">หมวดหมู่</th>
+                        <th class="px-4 py-3">จำนวน</th>
+                        <th class="px-4 py-3">ราคา</th>
+                        <th class="px-4 py-3">จัดซื้อโดย</th>
+                        <th class="px-4 py-3">ขนส่ง</th>
+                        <th class="px-4 py-3"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($items as $row)
+                        <tr class="border-t odd:bg-white even:bg-gray-50 dark:border-gray-800 dark:odd:bg-gray-900 dark:even:bg-gray-950">
+                            <td class="px-4 py-3 font-medium">{{ $row->name }}</td>
+                            <td class="px-4 py-3">{{ $row->category?->name_th }}</td>
+                            <td class="px-4 py-3">{{ $row->quantity }} {{ $row->unit }}</td>
+                            <td class="px-4 py-3">{{ number_format((float) $row->price, 2) }}</td>
+                            <td class="px-4 py-3">{{ $row->purchased_by === 'self' ? 'ส่วนงาน' : 'ผู้จ้างเหมา' }}</td>
+                            <td class="px-4 py-3">{{ $row->transport_method }}</td>
+                            <td class="px-4 py-3 text-right">
+                                @unless($readOnly)
+                                    <a href="{{ route('faculty.procurement.edit', $row) }}" class="text-green-700 hover:underline">แก้ไข</a>
+                                    <form class="inline" method="POST" action="{{ route('faculty.procurement.destroy', $row) }}" onsubmit="return confirm('ลบ?');">@csrf @method('DELETE')<button class="ml-2 text-red-600 hover:underline" type="submit">ลบ</button></form>
+                                @endunless
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="7" class="px-4 py-8 text-center text-gray-500">ยังไม่มีข้อมูล</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="border-t px-4 py-3 dark:border-gray-800">{{ $items->links() }}</div>
+    </div>
+</x-app-layout>

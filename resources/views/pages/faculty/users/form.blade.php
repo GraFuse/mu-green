@@ -1,0 +1,31 @@
+@php $edit = $mode === 'edit'; @endphp
+<x-app-layout>
+    <x-slot name="header"><h1 class="text-xl font-semibold">{{ $edit ? 'แก้ไขผู้ใช้คณะ' : 'เพิ่มผู้ใช้คณะ' }}</h1></x-slot>
+    <div class="rounded-xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <form method="POST" action="{{ $edit ? route('faculty.team.users.update', $user) : route('faculty.team.users.store') }}" class="grid max-w-xl gap-4">
+            @csrf @if($edit) @method('PUT') @endif
+            <div>
+                <label class="text-sm font-medium">ชื่อ</label>
+                <input name="name" required value="{{ old('name', $user->name) }}" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800" />
+            </div>
+            <div>
+                <label class="text-sm font-medium">อีเมล</label>
+                <input name="email" type="email" required value="{{ old('email', $user->email) }}" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800" />
+            </div>
+            <div>
+                <label class="text-sm font-medium">รหัสผ่าน {{ $edit ? '(เว้นว่างถ้าไม่เปลี่ยน)' : '' }}</label>
+                <input name="password" type="password" @if(!$edit) required @endif class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800" autocomplete="new-password" />
+            </div>
+            <div class="flex items-center gap-2">
+                <input type="hidden" name="is_active" value="0" />
+                <input id="is_active" type="checkbox" name="is_active" value="1" @checked(old('is_active', $user->is_active ?? true)) class="rounded border-gray-300 text-green-600 focus:ring-green-600" />
+                <label for="is_active" class="text-sm">ใช้งาน</label>
+            </div>
+            <p class="text-xs text-gray-500">บทบาทคงที่เป็น Faculty Staff ในคณะเดียวกับผู้สร้าง</p>
+            <div class="flex gap-2">
+                <a href="{{ route('faculty.team.users.index') }}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm">ยกเลิก</a>
+                <button type="submit" class="rounded-lg bg-green-600 px-5 py-2 font-semibold text-white hover:bg-green-700">บันทึก</button>
+            </div>
+        </form>
+    </div>
+</x-app-layout>
