@@ -13,8 +13,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
-            'faculty.context' => \App\Http\Middleware\EnsureFacultyContext::class,
-            'faculty.access' => \App\Http\Middleware\CheckFacultyAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

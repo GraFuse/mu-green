@@ -2,25 +2,29 @@
 
 namespace App\Http\Controllers\Concerns;
 
-use App\Models\Faculty;
+use App\Models\Department;
+use App\Models\FiscalYear;
 use Illuminate\Http\Request;
 
 trait UsesFacultyContext
 {
-    protected function contextFacultyId(Request $request): int
+    protected function contextDepartmentId(Request $request): int
     {
-        return (int) $request->session()->get('selected_faculty_id');
+        return (int) $request->user()->department_id;
     }
 
     protected function contextFiscalYear(Request $request): int
     {
-        return (int) $request->session()->get('selected_fiscal_year');
+        return (int) FiscalYear::query()
+            ->where('is_active', true)
+            ->orderByDesc('year')
+            ->value('year');
     }
 
-    protected function contextFaculty(Request $request): Faculty
+    protected function contextDepartment(Request $request): Department
     {
-        return Faculty::query()
+        return Department::query()
             ->with(['campus.university', 'locations'])
-            ->findOrFail($this->contextFacultyId($request));
+            ->findOrFail($this->contextDepartmentId($request));
     }
 }
