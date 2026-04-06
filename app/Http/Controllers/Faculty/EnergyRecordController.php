@@ -17,11 +17,11 @@ class EnergyRecordController extends Controller
 
     public function index(Request $request): View
     {
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
 
         $q = EnergyRecord::query()
             ->with(['buildings', 'creator'])
-            ->where('faculty_id', $this->contextFacultyId($request))
+            ->where('department_id', $this->contextDepartmentId($request))
             ->where('fiscal_year', $this->contextFiscalYear($request));
 
         if ($request->filled('month')) {
@@ -42,26 +42,33 @@ class EnergyRecordController extends Controller
 
         $records = $q->paginate(15)->withQueryString();
 
+        $createBuildings = Building::query()
+            ->where('department_id', $this->contextDepartmentId($request))
+            ->where('fiscal_year', $this->contextFiscalYear($request))
+            ->orderBy('name')
+            ->get();
+
         return view('pages.faculty.energy.index', [
             'records' => $records,
             'readOnly' => $request->user()->isReadOnly(),
+            'createBuildings' => $createBuildings,
         ]);
     }
 
     public function create(Request $request): View
     {
         abort_unless($request->user()->canEditFacultyData(), 403);
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
 
         $buildings = Building::query()
-            ->where('faculty_id', $this->contextFacultyId($request))
+            ->where('department_id', $this->contextDepartmentId($request))
             ->where('fiscal_year', $this->contextFiscalYear($request))
             ->orderBy('name')
             ->get();
 
         return view('pages.faculty.energy.form', [
             'record' => new EnergyRecord([
-                'faculty_id' => $this->contextFacultyId($request),
+                'department_id' => $this->contextDepartmentId($request),
                 'fiscal_year' => $this->contextFiscalYear($request),
             ]),
             'buildings' => $buildings,
@@ -71,10 +78,10 @@ class EnergyRecordController extends Controller
 
     public function store(EnergyRecordRequest $request): RedirectResponse
     {
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
 
         $record = EnergyRecord::query()->create([
-            'faculty_id' => $this->contextFacultyId($request),
+            'department_id' => $this->contextDepartmentId($request),
             'fiscal_year' => $this->contextFiscalYear($request),
             'month' => $request->validated('month'),
             'energy_type' => $request->validated('energy_type'),
@@ -95,7 +102,7 @@ class EnergyRecordController extends Controller
         $this->authorizeRecord($request, $energyRecord);
         $energyRecord->load('buildings');
         $buildings = Building::query()
-            ->where('faculty_id', $this->contextFacultyId($request))
+            ->where('department_id', $this->contextDepartmentId($request))
             ->where('fiscal_year', $this->contextFiscalYear($request))
             ->orderBy('name')
             ->get();
@@ -135,7 +142,7 @@ class EnergyRecordController extends Controller
     {
         $ids = $request->validated('building_ids') ?? [];
         $valid = Building::query()
-            ->where('faculty_id', $this->contextFacultyId($request))
+            ->where('department_id', $this->contextDepartmentId($request))
             ->where('fiscal_year', $this->contextFiscalYear($request))
             ->whereIn('id', $ids)
             ->pluck('id')
@@ -146,10 +153,10 @@ class EnergyRecordController extends Controller
     private function authorizeRecord(Request $request, EnergyRecord $record): void
     {
         abort_unless(
-            (int) $record->faculty_id === $this->contextFacultyId($request)
+            (int) $record->department_id === $this->contextDepartmentId($request)
             && (int) $record->fiscal_year === $this->contextFiscalYear($request),
             404
         );
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
     }
 }

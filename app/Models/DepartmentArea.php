@@ -6,12 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class FacultyArea extends Model
+class DepartmentArea extends Model
 {
     use SoftDeletes;
 
+    protected $table = 'department_areas';
+
     protected $fillable = [
-        'faculty_id',
+        'department_id',
         'fiscal_year',
         'total_area_sqm',
         'green_horizontal_sqm',
@@ -22,16 +24,16 @@ class FacultyArea extends Model
     protected function casts(): array
     {
         return [
-            'fiscal_year' => 'integer',
-            'total_area_sqm' => 'decimal:2',
+            'fiscal_year'          => 'integer',
+            'total_area_sqm'       => 'decimal:2',
             'green_horizontal_sqm' => 'decimal:2',
-            'green_vertical_sqm' => 'decimal:2',
-            'parking_sqm' => 'decimal:2',
+            'green_vertical_sqm'   => 'decimal:2',
+            'parking_sqm'          => 'decimal:2',
         ];
     }
 
-    public function faculty(): BelongsTo
+    public function department(): BelongsTo
     {
-        return $this->belongsTo(Faculty::class);
+        return $this->belongsTo(Department::class);
     }
 }

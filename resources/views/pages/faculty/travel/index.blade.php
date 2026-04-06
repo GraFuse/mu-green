@@ -4,8 +4,10 @@
             <h1 class="text-xl font-semibold">การเดินทาง (Travel)</h1>
             @unless($readOnly)
                 <div class="flex gap-2">
-                    <a href="{{ route('faculty.travel.create', ['type' => \App\Enums\TravelType::BusinessTrip->value]) }}" class="rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white hover:bg-green-700">เพิ่ม (ธุรกิจ)</a>
-                    <a href="{{ route('faculty.travel.create', ['type' => \App\Enums\TravelType::Commute->value]) }}" class="rounded-lg border border-green-600 px-3 py-2 text-sm font-semibold text-green-700 hover:bg-green-50 dark:text-green-400">เพิ่ม (มาทำงาน)</a>
+                    <button type="button" x-data @click="$dispatch('open-modal', 'create-travel-business')"
+                        class="rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white hover:bg-green-700">เพิ่ม (ธุรกิจ)</button>
+                    <button type="button" x-data @click="$dispatch('open-modal', 'create-travel-commute')"
+                        class="rounded-lg border border-green-600 px-3 py-2 text-sm font-semibold text-green-700 hover:bg-green-50 dark:text-green-400">เพิ่ม (มาทำงาน)</button>
                 </div>
             @endunless
         </div>
@@ -43,4 +45,105 @@
         </div>
         <div class="border-t px-4 py-3 dark:border-gray-800">{{ $records->links() }}</div>
     </div>
+
+    @unless($readOnly)
+    @php
+        $travelFields = [
+            'vehicle_type' => ['car'=>'รถยนต์ส่วนตัว','bus'=>'รถโดยสาร','train'=>'รถไฟ','plane'=>'เครื่องบิน','boat'=>'เรือ','other'=>'อื่นๆ'],
+            'fuel_type' => ['gasoline'=>'น้ำมันเบนซิน','diesel'=>'น้ำมันดีเซล','electric'=>'ไฟฟ้า','ngv_lpg'=>'NGV/LPG','other'=>'อื่นๆ'],
+        ];
+    @endphp
+
+    {{-- Modal: เดินทางเชิงธุรกิจ --}}
+    <x-mu-modal name="create-travel-business" title="เพิ่มการเดินทางเชิงธุรกิจ" maxWidth="lg">
+        <form method="POST" action="{{ route('faculty.travel.store') }}" class="grid gap-4 md:grid-cols-2">
+            @csrf
+            <input type="hidden" name="travel_type" value="{{ \App\Enums\TravelType::BusinessTrip->value }}" />
+            <div>
+                <label class="text-sm font-medium">ต้นทาง</label>
+                <input name="origin" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800" />
+            </div>
+            <div>
+                <label class="text-sm font-medium">ปลายทาง</label>
+                <input name="destination" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800" />
+            </div>
+            <div>
+                <label class="text-sm font-medium">ระยะทาง (km)</label>
+                <input name="distance_km" type="number" step="0.01" min="0" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800" />
+            </div>
+            <div>
+                <label class="text-sm font-medium">จำนวนผู้เดินทาง</label>
+                <input name="traveler_count" type="number" min="1" value="1" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800" />
+            </div>
+            <div>
+                <label class="text-sm font-medium">ยานพาหนะ</label>
+                <select name="vehicle_type" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800">
+                    @foreach($travelFields['vehicle_type'] as $k => $v)
+                        <option value="{{ $k }}">{{ $v }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="text-sm font-medium">เชื้อเพลิง</label>
+                <select name="fuel_type" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800">
+                    @foreach($travelFields['fuel_type'] as $k => $v)
+                        <option value="{{ $k }}">{{ $v }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <x-slot:footer>
+                <button type="button" @click="$dispatch('close-modal', 'create-travel-business')"
+                    class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+                <button type="submit"
+                    class="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">บันทึก</button>
+            </x-slot:footer>
+        </form>
+    </x-mu-modal>
+
+    {{-- Modal: เดินทางมาทำงาน --}}
+    <x-mu-modal name="create-travel-commute" title="เพิ่มการเดินทางมาทำงาน" maxWidth="lg">
+        <form method="POST" action="{{ route('faculty.travel.store') }}" class="grid gap-4 md:grid-cols-2">
+            @csrf
+            <input type="hidden" name="travel_type" value="{{ \App\Enums\TravelType::Commute->value }}" />
+            <div>
+                <label class="text-sm font-medium">ต้นทาง</label>
+                <input name="origin" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800" />
+            </div>
+            <div>
+                <label class="text-sm font-medium">ปลายทาง</label>
+                <input name="destination" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800" />
+            </div>
+            <div>
+                <label class="text-sm font-medium">ระยะทาง (km)</label>
+                <input name="distance_km" type="number" step="0.01" min="0" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800" />
+            </div>
+            <div>
+                <label class="text-sm font-medium">จำนวนผู้เดินทาง</label>
+                <input name="traveler_count" type="number" min="1" value="1" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800" />
+            </div>
+            <div>
+                <label class="text-sm font-medium">ยานพาหนะ</label>
+                <select name="vehicle_type" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800">
+                    @foreach($travelFields['vehicle_type'] as $k => $v)
+                        <option value="{{ $k }}">{{ $v }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="text-sm font-medium">เชื้อเพลิง</label>
+                <select name="fuel_type" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800">
+                    @foreach($travelFields['fuel_type'] as $k => $v)
+                        <option value="{{ $k }}">{{ $v }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <x-slot:footer>
+                <button type="button" @click="$dispatch('close-modal', 'create-travel-commute')"
+                    class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+                <button type="submit"
+                    class="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">บันทึก</button>
+            </x-slot:footer>
+        </form>
+    </x-mu-modal>
+    @endunless
 </x-app-layout>

@@ -1,9 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\FacultyController as AdminFacultyController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\FacultyAjaxController;
-use App\Http\Controllers\ContextController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Faculty\BuildingController;
 use App\Http\Controllers\Faculty\EnergyRecordController;
@@ -22,15 +22,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/select-context', [ContextController::class, 'show'])->name('select-context');
-    Route::post('/select-context', [ContextController::class, 'store'])->name('select-context.store');
-
     Route::prefix('api')->name('api.')->group(function () {
-        Route::get('faculties/{faculty}/locations', [FacultyAjaxController::class, 'locations'])->name('faculties.locations');
+        Route::get('departments/{department}/locations', [FacultyAjaxController::class, 'locations'])->name('departments.locations');
     });
 });
 
-Route::middleware(['auth', 'faculty.context', 'faculty.access'])->group(function () {
+Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::prefix('api')->name('api.ctx.')->group(function () {
@@ -97,6 +94,7 @@ Route::middleware(['auth', 'faculty.context', 'faculty.access'])->group(function
 
 Route::middleware(['auth', 'role:mu_super_admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('users', AdminUserController::class)->except(['show', 'destroy']);
+    Route::resource('departments', AdminFacultyController::class)->except(['create', 'edit', 'show']);
 
     Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('settings/smart-options', [SettingsController::class, 'storeSmartOption'])->name('settings.smart-options.store');
@@ -111,7 +109,7 @@ Route::middleware(['auth', 'role:mu_super_admin'])->prefix('admin')->name('admin
     Route::post('settings/fiscal-years/{fiscalYear}/toggle', [SettingsController::class, 'toggleFiscalYear'])->name('settings.fiscal.toggle');
 });
 
-Route::middleware(['auth', 'faculty.context', 'faculty.access', 'role:faculty_staff'])->group(function () {
+Route::middleware(['auth', 'role:faculty_staff'])->group(function () {
     Route::get('faculty/users', [FacultyUserController::class, 'index'])->name('faculty.team.users.index');
     Route::get('faculty/users/create', [FacultyUserController::class, 'create'])->name('faculty.team.users.create');
     Route::post('faculty/users', [FacultyUserController::class, 'store'])->name('faculty.team.users.store');

@@ -16,10 +16,10 @@ class ProductRecordController extends Controller
 
     public function index(Request $request): View
     {
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
 
         $q = ProductRecord::query()
-            ->where('faculty_id', $this->contextFacultyId($request))
+            ->where('department_id', $this->contextDepartmentId($request))
             ->where('fiscal_year', $this->contextFiscalYear($request));
 
         if ($search = $request->string('q')->toString()) {
@@ -41,11 +41,11 @@ class ProductRecordController extends Controller
     public function create(Request $request): View
     {
         abort_unless($request->user()->canEditFacultyData(), 403);
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
 
         return view('pages.faculty.products.form', [
             'record' => new ProductRecord([
-                'faculty_id' => $this->contextFacultyId($request),
+                'department_id' => $this->contextDepartmentId($request),
                 'fiscal_year' => $this->contextFiscalYear($request),
             ]),
             'mode' => 'create',
@@ -54,11 +54,11 @@ class ProductRecordController extends Controller
 
     public function store(ProductRecordRequest $request): RedirectResponse
     {
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
 
         ProductRecord::query()->create([
             ...$request->validated(),
-            'faculty_id' => $this->contextFacultyId($request),
+            'department_id' => $this->contextDepartmentId($request),
             'fiscal_year' => $this->contextFiscalYear($request),
             'created_by' => $request->user()->id,
         ]);
@@ -97,10 +97,10 @@ class ProductRecordController extends Controller
     private function authorizeRecord(Request $request, ProductRecord $record): void
     {
         abort_unless(
-            (int) $record->faculty_id === $this->contextFacultyId($request)
+            (int) $record->department_id === $this->contextDepartmentId($request)
             && (int) $record->fiscal_year === $this->contextFiscalYear($request),
             404
         );
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
     }
 }

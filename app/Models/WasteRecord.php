@@ -12,7 +12,7 @@ class WasteRecord extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'faculty_id',
+        'department_id',
         'fiscal_year',
         'period_type',
         'period_value',
@@ -32,9 +32,9 @@ class WasteRecord extends Model
         ];
     }
 
-    public function faculty(): BelongsTo
+    public function department(): BelongsTo
     {
-        return $this->belongsTo(Faculty::class);
+        return $this->belongsTo(Department::class);
     }
 
     public function category(): BelongsTo

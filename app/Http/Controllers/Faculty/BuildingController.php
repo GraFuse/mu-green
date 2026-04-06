@@ -21,13 +21,22 @@ class BuildingController extends Controller
         $this->authorizeFaculty($request);
 
         $buildings = Building::query()
-            ->where('faculty_id', $this->contextFacultyId($request))
+            ->where('department_id', $this->contextDepartmentId($request))
             ->where('fiscal_year', $this->contextFiscalYear($request))
             ->orderByDesc('created_at')
             ->paginate(15)
             ->withQueryString();
 
-        return view('pages.faculty.buildings.index', compact('buildings'));
+        $createOptions = SmartBuildingOptionMaster::query()
+            ->where('fiscal_year', $this->contextFiscalYear($request))
+            ->where('is_active', true)
+            ->orderBy('option_key')
+            ->get();
+
+        return view('pages.faculty.buildings.index', [
+            'buildings' => $buildings,
+            'createOptions' => $createOptions,
+        ]);
     }
 
     public function create(Request $request): View
@@ -43,7 +52,7 @@ class BuildingController extends Controller
 
         return view('pages.faculty.buildings.form', [
             'building' => new Building([
-                'faculty_id' => $this->contextFacultyId($request),
+                'department_id' => $this->contextDepartmentId($request),
                 'fiscal_year' => $this->contextFiscalYear($request),
             ]),
             'options' => $options,
@@ -57,7 +66,7 @@ class BuildingController extends Controller
         $this->authorizeFaculty($request);
 
         $building = Building::query()->create([
-            'faculty_id' => $this->contextFacultyId($request),
+            'department_id' => $this->contextDepartmentId($request),
             'fiscal_year' => $this->contextFiscalYear($request),
             'name' => $request->validated('name'),
             'floors' => $request->validated('floors'),
@@ -145,16 +154,16 @@ class BuildingController extends Controller
 
     private function authorizeFaculty(Request $request): void
     {
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
     }
 
     private function authorizeBuilding(Request $request, Building $building): void
     {
         abort_unless(
-            (int) $building->faculty_id === $this->contextFacultyId($request)
+            (int) $building->department_id === $this->contextDepartmentId($request)
             && (int) $building->fiscal_year === $this->contextFiscalYear($request),
             404
         );
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
     }
 }

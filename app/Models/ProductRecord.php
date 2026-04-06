@@ -11,7 +11,7 @@ class ProductRecord extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'faculty_id',
+        'department_id',
         'fiscal_year',
         'name',
         'quantity',
@@ -38,9 +38,9 @@ class ProductRecord extends Model
         ];
     }
 
-    public function faculty(): BelongsTo
+    public function department(): BelongsTo
     {
-        return $this->belongsTo(Faculty::class);
+        return $this->belongsTo(Department::class);
     }
 
     public function creator(): BelongsTo

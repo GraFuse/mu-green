@@ -6,9 +6,11 @@ use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 
 class User extends Authenticatable
 {
@@ -19,8 +21,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role',
-        'faculty_id',
+        'department_id',
         'is_active',
     ];
 
@@ -33,48 +34,105 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'role' => Role::class,
-            'is_active' => 'boolean',
+            'password'          => 'hashed',
+            'is_active'         => 'boolean',
         ];
     }
 
-    public function faculty(): BelongsTo
+    // ── Relationships ─────────────────────────────────────────────────────────
+
+    public function department(): BelongsTo
     {
-        return $this->belongsTo(Faculty::class);
+        return $this->belongsTo(Department::class);
+    }
+
+    public function userRoles(): HasMany
+    {
+        return $this->hasMany(UserRole::class);
+    }
+
+    // ── Role helpers ──────────────────────────────────────────────────────────
+
+    /** All Role enum cases assigned to this user (uses Eloquent lazy-load cache). */
+    public function getRolesAttribute(): Collection
+    {
+        return $this->userRoles->map(fn (UserRole $ur) => $ur->role);
+    }
+
+    public function hasRole(Role $role): bool
+    {
+        return $this->userRoles->contains('role', $role);
+    }
+
+    public function hasAnyRole(Role ...$roles): bool
+    {
+        foreach ($roles as $role) {
+            if ($this->hasRole($role)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Replace all current roles with the given set of Role enum values (strings).
+     *
+     * @param  string[]  $roleValues
+     */
+    public function syncRoles(array $roleValues): void
+    {
+        $this->userRoles()->delete();
+        $this->unsetRelation('userRoles');
+
+        foreach (array_unique($roleValues) as $value) {
+            // Validate each value is a known Role
+            if (Role::tryFrom($value) !== null) {
+                $this->userRoles()->create(['role' => $value]);
+            }
+        }
+    }
+
+    // ── Permission gates ──────────────────────────────────────────────────────
+
+    public function isDeveloper(): bool
+    {
+        return $this->hasRole(Role::Developer);
     }
 
     public function isSuperAdmin(): bool
     {
-        return $this->role === Role::MuSuperAdmin;
+        return $this->hasAnyRole(Role::Developer, Role::MuSuperAdmin);
     }
 
-    public function canAccessFaculty(?int $facultyId): bool
+    public function canAccessDepartment(?int $departmentId): bool
     {
-        if ($this->role === Role::MuSuperAdmin || $this->role === Role::MuExecutive) {
+        if ($this->hasAnyRole(Role::Developer, Role::MuSuperAdmin, Role::MuExecutive)) {
             return true;
         }
 
-        return $facultyId !== null && (int) $this->faculty_id === (int) $facultyId;
+        return $departmentId !== null && (int) $this->department_id === (int) $departmentId;
     }
 
+    /** Read-only users can view but not create/edit/delete data. */
     public function isReadOnly(): bool
     {
-        return in_array($this->role, [Role::MuExecutive, Role::FacultyExecutive], true);
+        // If user has any write-capable role → not read-only
+        return ! $this->hasAnyRole(Role::Developer, Role::MuSuperAdmin, Role::FacultyStaff);
     }
 
     public function canEditFacultyData(): bool
     {
-        return in_array($this->role, [Role::MuSuperAdmin, Role::FacultyStaff], true);
+        return $this->hasAnyRole(Role::Developer, Role::MuSuperAdmin, Role::FacultyStaff);
     }
 
     public function canManageUsers(): bool
     {
-        return $this->role === Role::MuSuperAdmin || $this->role === Role::FacultyStaff;
+        return $this->hasAnyRole(Role::Developer, Role::MuSuperAdmin, Role::FacultyStaff);
     }
 
     public function canManageSystemSettings(): bool
     {
-        return $this->role === Role::MuSuperAdmin;
+        return $this->hasAnyRole(Role::Developer, Role::MuSuperAdmin);
     }
 }

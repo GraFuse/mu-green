@@ -3,7 +3,8 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h1 class="text-xl font-semibold">น้ำใช้ (Water)</h1>
             @unless($readOnly)
-                <a href="{{ route('faculty.water.create') }}" class="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">เพิ่มรายการ</a>
+                <button type="button" x-data @click="$dispatch('open-modal', 'create-water')"
+                    class="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">เพิ่มรายการ</button>
             @endunless
         </div>
     </x-slot>
@@ -46,4 +47,57 @@
         </div>
         <div class="border-t px-4 py-3 dark:border-gray-800">{{ $records->links() }}</div>
     </div>
+
+    @unless($readOnly)
+    <x-mu-modal name="create-water" title="เพิ่มน้ำใช้" maxWidth="xl">
+        <form method="POST" action="{{ route('faculty.water.store') }}" class="grid gap-4 md:grid-cols-2">
+            @csrf
+            <div>
+                <label class="text-sm font-medium">เดือน</label>
+                <select name="month" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800">
+                    @for($m=1;$m<=12;$m++)
+                        <option value="{{ $m }}">{{ $m }}</option>
+                    @endfor
+                </select>
+            </div>
+            <div>
+                <label class="text-sm font-medium">แหล่งน้ำ</label>
+                <select name="water_source" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800">
+                    <option value="mwa">การประปานครหลวง</option>
+                    <option value="pwa">การประปาส่วนภูมิภาค</option>
+                    <option value="groundwater">น้ำบาดาล</option>
+                    <option value="rainwater">น้ำฝน</option>
+                    <option value="other">อื่นๆ</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-sm font-medium">ปริมาณ (m³)</label>
+                <input name="quantity_m3" type="number" step="0.0001" min="0" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800" />
+            </div>
+            <div>
+                <label class="text-sm font-medium">ประเภทผู้ใช้</label>
+                <select name="usage_type" class="mt-1 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800">
+                    @foreach(\App\Enums\UsageType::cases() as $ut)
+                        <option value="{{ $ut->value }}">{{ $ut->labelTh() }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="md:col-span-2">
+                <label class="text-sm font-medium">อาคารภายใต้มิเตอร์ (เลือกได้หลายรายการ)</label>
+                <select name="building_ids[]" multiple class="mt-1 h-32 w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800">
+                    @foreach($createBuildings as $b)
+                        <option value="{{ $b->id }}">{{ $b->name }}</option>
+                    @endforeach
+                </select>
+                <p class="mt-1 text-xs text-gray-500">กด Ctrl/Cmd เพื่อเลือกหลายรายการ</p>
+            </div>
+            <x-slot:footer>
+                <button type="button" @click="$dispatch('close-modal', 'create-water')"
+                    class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+                <button type="submit"
+                    class="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">บันทึก</button>
+            </x-slot:footer>
+        </form>
+    </x-mu-modal>
+    @endunless
 </x-app-layout>

@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Campus;
-use App\Models\Faculty;
+use App\Models\Department;
 use App\Models\Location;
 use App\Models\University;
 use Illuminate\Database\Seeder;
@@ -32,14 +32,14 @@ class FacultyStructureSeeder extends Seeder
         ];
 
         foreach ($faculties as $data) {
-            $faculty = Faculty::query()->create([
+            $faculty = Department::query()->create([
                 'campus_id' => $campus->id,
                 'name_th' => $data['name_th'],
                 'name_en' => $data['name_en'],
             ]);
 
             Location::query()->create([
-                'faculty_id' => $faculty->id,
+                'department_id' => $faculty->id,
                 'address' => 'มหาวิทยาลัยมหิดล วิทยาเขตศาลายา',
                 'description' => 'ที่ตั้งหลักของส่วนงาน',
             ]);

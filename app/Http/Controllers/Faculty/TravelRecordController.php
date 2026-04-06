@@ -17,7 +17,7 @@ class TravelRecordController extends Controller
 
     public function index(Request $request): View
     {
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
 
         $tab = $request->string('tab', TravelType::BusinessTrip->value)->toString();
         if (! in_array($tab, [TravelType::BusinessTrip->value, TravelType::Commute->value], true)) {
@@ -26,7 +26,7 @@ class TravelRecordController extends Controller
 
         $q = TravelRecord::query()
             ->with('creator')
-            ->where('faculty_id', $this->contextFacultyId($request))
+            ->where('department_id', $this->contextDepartmentId($request))
             ->where('fiscal_year', $this->contextFiscalYear($request))
             ->where('travel_type', $tab);
 
@@ -53,14 +53,14 @@ class TravelRecordController extends Controller
     public function create(Request $request): View
     {
         abort_unless($request->user()->canEditFacultyData(), 403);
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
 
         $type = TravelType::tryFrom($request->string('type', TravelType::BusinessTrip->value)->toString())
             ?? TravelType::BusinessTrip;
 
         return view('pages.faculty.travel.form', [
             'record' => new TravelRecord([
-                'faculty_id' => $this->contextFacultyId($request),
+                'department_id' => $this->contextDepartmentId($request),
                 'fiscal_year' => $this->contextFiscalYear($request),
                 'travel_type' => $type,
             ]),
@@ -70,11 +70,11 @@ class TravelRecordController extends Controller
 
     public function store(TravelRecordRequest $request): RedirectResponse
     {
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
 
         TravelRecord::query()->create([
             ...$request->validated(),
-            'faculty_id' => $this->contextFacultyId($request),
+            'department_id' => $this->contextDepartmentId($request),
             'fiscal_year' => $this->contextFiscalYear($request),
             'created_by' => $request->user()->id,
         ]);
@@ -114,10 +114,10 @@ class TravelRecordController extends Controller
     private function authorizeRecord(Request $request, TravelRecord $record): void
     {
         abort_unless(
-            (int) $record->faculty_id === $this->contextFacultyId($request)
+            (int) $record->department_id === $this->contextDepartmentId($request)
             && (int) $record->fiscal_year === $this->contextFiscalYear($request),
             404
         );
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
     }
 }

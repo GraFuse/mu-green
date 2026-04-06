@@ -4,19 +4,19 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Building;
-use App\Models\Faculty;
+use App\Models\Department;
 use App\Models\Location;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class FacultyAjaxController extends Controller
 {
-    public function locations(Request $request, Faculty $faculty): JsonResponse
+    public function locations(Request $request, Department $department): JsonResponse
     {
-        abort_unless($request->user()->canAccessFaculty($faculty->id), 403);
+        abort_unless($request->user()->canAccessDepartment($department->id), 403);
 
         $rows = Location::query()
-            ->where('faculty_id', $faculty->id)
+            ->where('department_id', $department->id)
             ->orderBy('id')
             ->get(['id', 'address', 'description']);
 
@@ -25,14 +25,17 @@ class FacultyAjaxController extends Controller
 
     public function buildings(Request $request): JsonResponse
     {
-        abort_unless($request->session()->has('selected_faculty_id'), 400);
-        abort_unless($request->user()->canAccessFaculty((int) $request->session()->get('selected_faculty_id')), 403);
+        $user = $request->user();
+        abort_unless($user->department_id, 400);
 
-        $facultyId = (int) $request->session()->get('selected_faculty_id');
-        $year = (int) $request->session()->get('selected_fiscal_year');
+        $departmentId = (int) $user->department_id;
+        $year = (int) \App\Models\FiscalYear::query()
+            ->where('is_active', true)
+            ->orderByDesc('year')
+            ->value('year');
 
         $rows = Building::query()
-            ->where('faculty_id', $facultyId)
+            ->where('department_id', $departmentId)
             ->where('fiscal_year', $year)
             ->orderBy('name')
             ->get(['id', 'name']);

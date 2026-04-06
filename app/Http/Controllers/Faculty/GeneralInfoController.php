@@ -21,9 +21,9 @@ class GeneralInfoController extends Controller
     {
         $user = $request->user();
         if ($user->isReadOnly()) {
-            abort_unless($user->canAccessFaculty($this->contextFacultyId($request)), 403);
+            abort_unless($user->canAccessDepartment($this->contextDepartmentId($request)), 403);
         } else {
-            abort_unless($user->canEditFacultyData() && $user->canAccessFaculty($this->contextFacultyId($request)), 403);
+            abort_unless($user->canEditFacultyData() && $user->canAccessDepartment($this->contextDepartmentId($request)), 403);
         }
 
         $faculty = $this->contextFaculty($request);
@@ -31,24 +31,24 @@ class GeneralInfoController extends Controller
 
         $locationId = $request->session()->get('selected_location_id');
         $location = $locationId
-            ? Location::query()->where('faculty_id', $faculty->id)->whereKey($locationId)->first()
+            ? Location::query()->where('department_id', $faculty->id)->whereKey($locationId)->first()
             : $faculty->locations->first();
 
         if (! $location) {
             $location = Location::query()->create([
-                'faculty_id' => $faculty->id,
+                'department_id' => $faculty->id,
                 'address' => null,
             ]);
             $request->session()->put('selected_location_id', $location->id);
         }
 
         $area = FacultyArea::query()->firstOrNew([
-            'faculty_id' => $faculty->id,
+            'department_id' => $faculty->id,
             'fiscal_year' => $fiscalYear,
         ]);
 
         $population = FacultyPopulation::query()->firstOrNew([
-            'faculty_id' => $faculty->id,
+            'department_id' => $faculty->id,
             'fiscal_year' => $fiscalYear,
         ]);
 
@@ -64,7 +64,7 @@ class GeneralInfoController extends Controller
     public function update(GeneralInfoRequest $request): RedirectResponse
     {
         abort_unless($request->user()->canEditFacultyData(), 403);
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
 
         $faculty = $this->contextFaculty($request);
         $fiscalYear = $this->contextFiscalYear($request);
@@ -78,7 +78,7 @@ class GeneralInfoController extends Controller
             'env_project_url' => $v['env_project_url'] ?? null,
         ]);
 
-        $location = Location::query()->where('faculty_id', $faculty->id)->findOrFail($v['location_id']);
+        $location = Location::query()->where('department_id', $faculty->id)->findOrFail($v['location_id']);
         $location->update([
             'address' => $v['address'] ?? null,
             'gps_lat' => $v['gps_lat'] ?? null,
@@ -87,7 +87,7 @@ class GeneralInfoController extends Controller
         ]);
 
         FacultyArea::query()->updateOrCreate(
-            ['faculty_id' => $faculty->id, 'fiscal_year' => $fiscalYear],
+            ['department_id' => $faculty->id, 'fiscal_year' => $fiscalYear],
             [
                 'total_area_sqm' => $v['total_area_sqm'] ?? null,
                 'green_horizontal_sqm' => $v['green_horizontal_sqm'] ?? null,
@@ -97,7 +97,7 @@ class GeneralInfoController extends Controller
         );
 
         FacultyPopulation::query()->updateOrCreate(
-            ['faculty_id' => $faculty->id, 'fiscal_year' => $fiscalYear],
+            ['department_id' => $faculty->id, 'fiscal_year' => $fiscalYear],
             [
                 'students' => $v['students'] ?? 0,
                 'staff' => $v['staff'] ?? 0,

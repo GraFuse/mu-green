@@ -13,7 +13,7 @@ class Building extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'faculty_id',
+        'department_id',
         'fiscal_year',
         'name',
         'floors',
@@ -36,9 +36,9 @@ class Building extends Model
         ];
     }
 
-    public function faculty(): BelongsTo
+    public function department(): BelongsTo
     {
-        return $this->belongsTo(Faculty::class);
+        return $this->belongsTo(Department::class);
     }
 
     public function smartOptions(): HasMany

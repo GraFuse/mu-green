@@ -18,11 +18,11 @@ class WasteRecordController extends Controller
 
     public function index(Request $request): View
     {
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
 
         $q = WasteRecord::query()
             ->with(['category', 'building', 'creator'])
-            ->where('faculty_id', $this->contextFacultyId($request))
+            ->where('department_id', $this->contextDepartmentId($request))
             ->where('fiscal_year', $this->contextFiscalYear($request));
 
         if ($request->filled('waste_category_id')) {
@@ -41,16 +41,31 @@ class WasteRecordController extends Controller
 
         $records = $q->paginate(15)->withQueryString();
 
+        $createCategories = WasteCategory::query()
+            ->where('fiscal_year', $this->contextFiscalYear($request))
+            ->where('is_active', true)
+            ->orderBy('name_th')
+            ->get();
+
+        $createBuildings = Building::query()
+            ->where('department_id', $this->contextDepartmentId($request))
+            ->where('fiscal_year', $this->contextFiscalYear($request))
+            ->orderBy('name')
+            ->get();
+
         return view('pages.faculty.waste.index', [
             'records' => $records,
             'readOnly' => $request->user()->isReadOnly(),
+            'createCategories' => $createCategories,
+            'createBuildings' => $createBuildings,
+            'fiscalYear' => $this->contextFiscalYear($request),
         ]);
     }
 
     public function create(Request $request): View
     {
         abort_unless($request->user()->canEditFacultyData(), 403);
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
 
         $categories = WasteCategory::query()
             ->where('fiscal_year', $this->contextFiscalYear($request))
@@ -58,19 +73,26 @@ class WasteRecordController extends Controller
             ->orderBy('name_th')
             ->get();
 
+        $buildings = Building::query()
+            ->where('department_id', $this->contextDepartmentId($request))
+            ->where('fiscal_year', $this->contextFiscalYear($request))
+            ->orderBy('name')
+            ->get();
+
         return view('pages.faculty.waste.form', [
             'record' => new WasteRecord([
-                'faculty_id' => $this->contextFacultyId($request),
+                'department_id' => $this->contextDepartmentId($request),
                 'fiscal_year' => $this->contextFiscalYear($request),
             ]),
             'categories' => $categories,
+            'buildings' => $buildings,
             'mode' => 'create',
         ]);
     }
 
     public function store(WasteRecordRequest $request): RedirectResponse
     {
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
 
         $buildingId = $request->validated('building_id');
         if ($buildingId) {
@@ -79,7 +101,7 @@ class WasteRecordController extends Controller
 
         WasteRecord::query()->create([
             ...$request->validated(),
-            'faculty_id' => $this->contextFacultyId($request),
+            'department_id' => $this->contextDepartmentId($request),
             'fiscal_year' => $this->contextFiscalYear($request),
             'created_by' => $request->user()->id,
         ]);
@@ -98,9 +120,16 @@ class WasteRecordController extends Controller
             ->orderBy('name_th')
             ->get();
 
+        $buildings = Building::query()
+            ->where('department_id', $wasteRecord->department_id)
+            ->where('fiscal_year', $wasteRecord->fiscal_year)
+            ->orderBy('name')
+            ->get();
+
         return view('pages.faculty.waste.form', [
             'record' => $wasteRecord,
             'categories' => $categories,
+            'buildings' => $buildings,
             'mode' => 'edit',
         ]);
     }
@@ -131,7 +160,7 @@ class WasteRecordController extends Controller
     private function assertBuildingInContext(Request $request, int $buildingId): void
     {
         $exists = Building::query()
-            ->where('faculty_id', $this->contextFacultyId($request))
+            ->where('department_id', $this->contextDepartmentId($request))
             ->where('fiscal_year', $this->contextFiscalYear($request))
             ->whereKey($buildingId)
             ->exists();
@@ -141,10 +170,10 @@ class WasteRecordController extends Controller
     private function authorizeRecord(Request $request, WasteRecord $record): void
     {
         abort_unless(
-            (int) $record->faculty_id === $this->contextFacultyId($request)
+            (int) $record->department_id === $this->contextDepartmentId($request)
             && (int) $record->fiscal_year === $this->contextFiscalYear($request),
             404
         );
-        abort_unless($request->user()->canAccessFaculty($this->contextFacultyId($request)), 403);
+        abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
     }
 }

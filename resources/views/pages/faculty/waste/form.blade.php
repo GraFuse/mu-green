@@ -1,7 +1,4 @@
-@php
-    $edit = $mode === 'edit';
-    $buildings = \App\Models\Building::query()->where('faculty_id', session('selected_faculty_id'))->where('fiscal_year', session('selected_fiscal_year'))->orderBy('name')->get();
-@endphp
+@php $edit = $mode === 'edit'; @endphp
 <x-app-layout>
     <x-slot name="header"><h1 class="text-xl font-semibold">{{ $edit ? 'แก้ไขกากของเสีย' : 'เพิ่มกากของเสีย' }}</h1></x-slot>
     <div class="rounded-xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900" x-data="{ period: @js(old('period_type', $record->period_type?->value ?? 'monthly')) }">

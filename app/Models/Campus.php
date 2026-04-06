@@ -22,8 +22,8 @@ class Campus extends Model
         return $this->belongsTo(University::class);
     }
 
-    public function faculties(): HasMany
+    public function departments(): HasMany
     {
-        return $this->hasMany(Faculty::class);
+        return $this->hasMany(Department::class);
     }
 }
