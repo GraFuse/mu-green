@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Role;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,7 +13,20 @@ class RoleMiddleware
     {
         $user = $request->user();
 
-        if (! $user || ! in_array($user->role->value, $roles, true)) {
+        if (! $user) {
+            abort(403);
+        }
+
+        // Developer bypasses all role-based route restrictions
+        if ($user->isDeveloper()) {
+            return $next($request);
+        }
+
+        $allowed = collect($roles)->contains(
+            fn (string $r) => $user->hasRole(Role::from($r))
+        );
+
+        if (! $allowed) {
             abort(403);
         }
 
