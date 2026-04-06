@@ -2,7 +2,10 @@
 <a
     href="{{ $href }}"
     {{ $attributes->merge([
-        'class' => 'block rounded-lg px-3 py-2 font-medium transition ' . ($active ? 'bg-emerald-600 text-white' : 'text-gray-200 hover:bg-gray-700'),
+        'class' => 'block rounded-lg px-3 py-2 text-sm font-medium transition-colors '
+            . ($active
+                ? 'bg-zinc-100 text-zinc-900 font-semibold'
+                : 'text-green-200 hover:bg-green-900/70 hover:text-white'),
     ]) }}
 >
     {{ $slot }}

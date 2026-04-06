@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xargs basename:*)",
+      "Bash(grep -l \"public function create\" /Users/worakit/dev/mu-green/app/Http/Controllers/Faculty/*.php)",
+      "Bash(grep -E \"\\\\.php$\")",
+      "Bash(php artisan:*)",
+      "Bash(find /Users/worakit/dev/mu-green/resources/views/pages/context -name \"*.blade.php\" -delete)",
+      "Bash(npm install:*)",
+      "Bash(npm run:*)",
+      "Bash(grep -r \"faculty_id\\\\|faculty\" /Users/worakit/dev/mu-green/database/seeders/*.php --include=\"*.php\")",
+      "Bash(grep -r \"faculty\" /Users/worakit/dev/mu-green/resources/views/components/*.blade.php)",
+      "Bash(sed -i '' -e 's/\\\\$u->faculty?->name_th/$u->department?->name_th/g' -e 's/\\\\$u->faculty\\\\?->name_th/$u->department?->name_th/g' resources/views/components/mu-topbar.blade.php)",
+      "Bash(sed -i '' -e 's/\\\\$u->faculty_id/$u->department_id/g' resources/views/components/mu-sidebar.blade.php)",
+      "Bash(sed -i '' -e 's/use App\\\\\\\\Models\\\\\\\\Faculty;/use App\\\\\\\\Models\\\\\\\\Department;/g' -e s/Faculty::/Department::/g -e 's/'\\\\''faculty_id'\\\\''/'\\\\''department_id'\\\\''/g' -e 's/\\\\$faculty\\\\b/$department/g' database/seeders/MuGreenUserSeeder.php)",
+      "Bash(sed -i '' -e 's/use App\\\\\\\\Models\\\\\\\\Faculty;/use App\\\\\\\\Models\\\\\\\\Department;/g' -e s/Faculty::/Department::/g -e 's/'\\\\''faculty_id'\\\\''/'\\\\''department_id'\\\\''/g' database/seeders/FacultyStructureSeeder.php)",
+      "Bash(sed -i '' -e 's/use App\\\\\\\\Models\\\\\\\\Faculty;/use App\\\\\\\\Models\\\\\\\\Department;/g' -e 's/use App\\\\\\\\Models\\\\\\\\FacultyGroup;/use App\\\\\\\\Models\\\\\\\\Faculty;/g' -e s/FacultyGroup::/Faculty::/g -e s/Faculty::/Department::/g -e 's/'\\\\''faculty_group_id'\\\\''/'\\\\''faculty_id'\\\\''/g' -e 's/\\\\$facultyGroupCache/$facultyCache/g' -e 's/\\\\$facultyGroups\\\\b/$faculties/g' -e 's/FacultyGroup\\\\b/Faculty/g' database/seeders/FacultyCSVImportSeeder.php)",
+      "Bash(sed -i '' 's/\\(int\\) $record->faculty_id === $this->contextDepartmentId\\(\\\\$request\\)/\\(int\\) $record->department_id === $this->contextDepartmentId\\($request\\)/g' /Users/worakit/dev/mu-green/app/Http/Controllers/Faculty/EnergyRecordController.php /Users/worakit/dev/mu-green/app/Http/Controllers/Faculty/WaterRecordController.php /Users/worakit/dev/mu-green/app/Http/Controllers/Faculty/InvestmentRecordController.php /Users/worakit/dev/mu-green/app/Http/Controllers/Faculty/ProductRecordController.php /Users/worakit/dev/mu-green/app/Http/Controllers/Faculty/TravelRecordController.php)",
+      "Bash(sed -i '' 's/\\(int\\) $item->faculty_id === $this->contextDepartmentId\\(\\\\$request\\)/\\(int\\) $item->department_id === $this->contextDepartmentId\\($request\\)/g' /Users/worakit/dev/mu-green/app/Http/Controllers/Faculty/ProcurementItemController.php)",
+      "Bash(sed -i '' 's/\\(int\\) $building->faculty_id === $this->contextDepartmentId\\(\\\\$request\\)/\\(int\\) $building->department_id === $this->contextDepartmentId\\($request\\)/g' /Users/worakit/dev/mu-green/app/Http/Controllers/Faculty/BuildingController.php)",
+      "Bash(git add:*)",
+      "Bash(git commit -m ':*)"
+    ]
+  }
+}
