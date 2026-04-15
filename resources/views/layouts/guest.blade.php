@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'MU Green') }}</title>
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
     <link rel="preconnect" href="https://fonts.bunny.net">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -40,26 +42,27 @@
         {{-- Content --}}
         <div class="relative z-10 px-12 text-center">
             <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-green-700 shadow-xl">
-                <svg class="h-9 w-9 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12.75 3.03v.568c0 .334.148.65.405.864l1.068.89c.442.369.535 1.01.216 1.49l-.51.766a2.25 2.25 0 0 1-1.161.886l-.143.048a1.107 1.107 0 0 0-.57 1.664c.369.555.169 1.307-.427 1.605L9 13.125l.423 1.059a.956.956 0 0 1-1.652.928l-.679-.906a1.125 1.125 0 0 0-1.906.172L4.5 15.75l-.612.153M12.75 3.031a9 9 0 0 0-8.862 12.872M12.75 3.031a9 9 0 0 1 6.69 14.036m0 0-.177-.529A2.25 2.25 0 0 0 17.128 15H16.5l-.324-.324a1.453 1.453 0 0 0-2.328.377l-.036.073a1.586 1.586 0 0 1-.982.816l-.99.282c-.55.157-.894.702-.8 1.267l.105.627a2.25 2.25 0 0 1-1.912 2.59l-1.389.232" />
-                </svg>
+                <x-mu-eco-icon size="lg" class="text-white" />
             </div>
             <h2 class="text-3xl font-bold text-white">MU Green</h2>
             <p class="mt-2 text-sm font-medium text-green-300">ระบบข้อมูลสิ่งแวดล้อม</p>
             <p class="mt-4 text-sm leading-relaxed text-green-200/60">มหาวิทยาลัยมหิดล</p>
 
-            <div class="mt-8 grid grid-cols-3 gap-4 text-center">
+            <div class="mt-8 grid grid-cols-3 gap-3 text-center">
                 @php
                     $stats = [
-                        ['icon' => '⚡', 'label' => 'พลังงาน'],
-                        ['icon' => '💧', 'label' => 'น้ำใช้'],
-                        ['icon' => '♻️', 'label' => 'ของเสีย'],
+                        ['label' => 'พลังงานไฟฟ้า', 'color' => 'text-yellow-400', 'icon' => 'bolt'],
+                        ['label' => 'น้ำใช้',         'color' => 'text-blue-400',   'icon' => 'water'],
+                        ['label' => 'กากของเสีย',    'color' => 'text-orange-400', 'icon' => 'trash'],
+                        ['label' => 'การเดินทาง',    'color' => 'text-teal-400',   'icon' => 'vehicle'],
+                        ['label' => 'วัตถุดิบ',       'color' => 'text-green-400',  'icon' => 'box'],
+                        ['label' => 'การลงทุน',      'color' => 'text-emerald-400','icon' => 'chart-bar'],
                     ];
                 @endphp
                 @foreach($stats as $s)
                     <div class="rounded-xl bg-green-900/50 p-3">
-                        <div class="text-2xl">{{ $s['icon'] }}</div>
-                        <div class="mt-1 text-xs text-green-300">{{ $s['label'] }}</div>
+                        <x-mu-icon :name="$s['icon']" size="md" class="mx-auto {{ $s['color'] }}" />
+                        <div class="mt-1.5 text-xs text-green-300">{{ $s['label'] }}</div>
                     </div>
                 @endforeach
             </div>

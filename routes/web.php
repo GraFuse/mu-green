@@ -107,6 +107,9 @@ Route::middleware(['auth', 'role:mu_super_admin'])->prefix('admin')->name('admin
     Route::put('settings/procurement-categories/{procurementCategory}', [SettingsController::class, 'updateProcurementCategory'])->name('settings.procurement.update');
     Route::delete('settings/procurement-categories/{procurementCategory}', [SettingsController::class, 'destroyProcurementCategory'])->name('settings.procurement.destroy');
     Route::post('settings/fiscal-years/{fiscalYear}/toggle', [SettingsController::class, 'toggleFiscalYear'])->name('settings.fiscal.toggle');
+    Route::post('settings/ghg-factors', [SettingsController::class, 'storeGhgFactor'])->name('settings.ghg.store');
+    Route::put('settings/ghg-factors/{ghgFactor}', [SettingsController::class, 'updateGhgFactor'])->name('settings.ghg.update');
+    Route::delete('settings/ghg-factors/{ghgFactor}', [SettingsController::class, 'destroyGhgFactor'])->name('settings.ghg.destroy');
 });
 
 Route::middleware(['auth', 'role:faculty_staff'])->group(function () {

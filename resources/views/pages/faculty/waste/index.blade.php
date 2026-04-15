@@ -24,34 +24,40 @@
         </select>
         <button class="rounded-lg bg-gray-800 px-3 py-2 text-sm text-white" type="submit">กรอง</button>
     </form>
-    <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div class="overflow-x-auto">
-            <table class="min-w-full text-sm">
-                <thead class="bg-gray-50 dark:bg-gray-800"><tr>
-                    <th class="px-4 py-3">หมวด</th><th class="px-4 py-3">ช่วงเวลา</th><th class="px-4 py-3">kg</th><th class="px-4 py-3">จัดการ</th><th class="px-4 py-3"></th>
-                </tr></thead>
-                <tbody>
-                    @forelse($records as $r)
-                        <tr class="border-t odd:bg-white even:bg-gray-50 dark:border-gray-800 dark:odd:bg-gray-900 dark:even:bg-gray-950">
-                            <td class="px-4 py-3">{{ $r->category?->name_th }}</td>
-                            <td class="px-4 py-3">{{ $r->period_type->labelTh() }} {{ $r->period_value }}</td>
-                            <td class="px-4 py-3">{{ $r->quantity_kg }}</td>
-                            <td class="px-4 py-3">{{ $r->management_method }}</td>
-                            <td class="px-4 py-3 text-right">
-                                @unless($readOnly)
-                                    <a href="{{ route('faculty.waste.edit', $r) }}" class="text-green-700 hover:underline">แก้ไข</a>
-                                    <form class="inline" method="POST" action="{{ route('faculty.waste.destroy', $r) }}" onsubmit="return confirm('ลบ?');">@csrf @method('DELETE')<button type="submit" class="ml-2 text-red-600 hover:underline">ลบ</button></form>
-                                @endunless
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="px-4 py-8 text-center text-gray-500">ยังไม่มีข้อมูล</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        <div class="border-t px-4 py-3 dark:border-gray-800">{{ $records->links() }}</div>
-    </div>
+    <x-mu-table>
+        <x-slot:pagination>{{ $records->links() }}</x-slot:pagination>
+        <thead class="border-b border-gray-100 bg-gray-50">
+            <tr>
+                <x-mu-th>หมวด</x-mu-th>
+                <x-mu-th>ช่วงเวลา</x-mu-th>
+                <x-mu-th align="right">kg</x-mu-th>
+                <x-mu-th>วิธีการจัดการ</x-mu-th>
+                @unless($readOnly)<x-mu-th></x-mu-th>@endunless
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($records as $r)
+                <x-mu-tr>
+                    <x-mu-td>{{ $r->category?->name_th ?? '—' }}</x-mu-td>
+                    <x-mu-td muted>{{ $r->period_type->labelTh() }} {{ $r->period_value }}</x-mu-td>
+                    <x-mu-td align="right" mono>{{ number_format($r->quantity_kg, 2) }}</x-mu-td>
+                    <x-mu-td muted>{{ $r->management_method }}</x-mu-td>
+                    @unless($readOnly)
+                    <x-mu-td align="right" :wrap="false">
+                        <a href="{{ route('faculty.waste.edit', $r) }}"
+                           class="rounded-lg px-3 py-1.5 text-xs font-medium text-green-700 hover:bg-green-50 transition-colors">แก้ไข</a>
+                        <form class="inline" method="POST" action="{{ route('faculty.waste.destroy', $r) }}" onsubmit="return confirm('ลบรายการนี้?');">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">ลบ</button>
+                        </form>
+                    </x-mu-td>
+                    @endunless
+                </x-mu-tr>
+            @empty
+                <x-mu-table-empty :columns="$readOnly ? 4 : 5" icon="trash" message="ยังไม่มีข้อมูลกากของเสีย" />
+            @endforelse
+        </tbody>
+    </x-mu-table>
 
     @unless($readOnly)
     <x-mu-modal name="create-waste" title="เพิ่มกากของเสีย" maxWidth="xl">

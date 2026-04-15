@@ -13,7 +13,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             FiscalYearSeeder::class,
-            FacultyStructureSeeder::class,
             FacultyCSVImportSeeder::class,
             SmartBuildingOptionSeeder::class,
             MuGreenUserSeeder::class,

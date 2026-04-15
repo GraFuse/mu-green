@@ -16,35 +16,42 @@
         <a href="{{ route('faculty.travel.index', ['tab' => \App\Enums\TravelType::BusinessTrip->value]) }}" class="border-b-2 px-3 py-2 text-sm font-medium {{ $tab === \App\Enums\TravelType::BusinessTrip->value ? 'border-green-600 text-green-700' : 'border-transparent text-gray-600' }}">เดินทางเชิงธุรกิจ</a>
         <a href="{{ route('faculty.travel.index', ['tab' => \App\Enums\TravelType::Commute->value]) }}" class="border-b-2 px-3 py-2 text-sm font-medium {{ $tab === \App\Enums\TravelType::Commute->value ? 'border-green-600 text-green-700' : 'border-transparent text-gray-600' }}">เดินทางมาทำงาน</a>
     </div>
-    <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div class="overflow-x-auto">
-            <table class="min-w-full text-sm">
-                <thead class="bg-gray-50 dark:bg-gray-800"><tr>
-                    <th class="px-4 py-3">ต้นทาง</th><th class="px-4 py-3">ปลายทาง</th><th class="px-4 py-3">km</th><th class="px-4 py-3">ยานพาหนะ</th><th class="px-4 py-3">ผู้เดินทาง</th><th class="px-4 py-3"></th>
-                </tr></thead>
-                <tbody>
-                    @forelse($records as $r)
-                        <tr class="border-t odd:bg-white even:bg-gray-50 dark:border-gray-800 dark:odd:bg-gray-900 dark:even:bg-gray-950">
-                            <td class="px-4 py-3">{{ $r->origin }}</td>
-                            <td class="px-4 py-3">{{ $r->destination }}</td>
-                            <td class="px-4 py-3">{{ $r->distance_km }}</td>
-                            <td class="px-4 py-3">{{ $r->vehicle_type }}</td>
-                            <td class="px-4 py-3">{{ $r->traveler_count }}</td>
-                            <td class="px-4 py-3 text-right">
-                                @unless($readOnly)
-                                    <a href="{{ route('faculty.travel.edit', $r) }}" class="text-green-700 hover:underline">แก้ไข</a>
-                                    <form class="inline" method="POST" action="{{ route('faculty.travel.destroy', $r) }}" onsubmit="return confirm('ลบ?');">@csrf @method('DELETE')<button type="submit" class="ml-2 text-red-600 hover:underline">ลบ</button></form>
-                                @endunless
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">ยังไม่มีข้อมูล</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        <div class="border-t px-4 py-3 dark:border-gray-800">{{ $records->links() }}</div>
-    </div>
+    <x-mu-table>
+        <x-slot:pagination>{{ $records->links() }}</x-slot:pagination>
+        <thead class="border-b border-gray-100 bg-gray-50">
+            <tr>
+                <x-mu-th>ต้นทาง</x-mu-th>
+                <x-mu-th>ปลายทาง</x-mu-th>
+                <x-mu-th align="right">km</x-mu-th>
+                <x-mu-th>ยานพาหนะ</x-mu-th>
+                <x-mu-th align="right">ผู้เดินทาง</x-mu-th>
+                @unless($readOnly)<x-mu-th></x-mu-th>@endunless
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($records as $r)
+                <x-mu-tr>
+                    <x-mu-td>{{ $r->origin }}</x-mu-td>
+                    <x-mu-td>{{ $r->destination }}</x-mu-td>
+                    <x-mu-td align="right" mono>{{ number_format($r->distance_km, 2) }}</x-mu-td>
+                    <x-mu-td muted>{{ $r->vehicle_type }}</x-mu-td>
+                    <x-mu-td align="right" mono>{{ $r->traveler_count }}</x-mu-td>
+                    @unless($readOnly)
+                    <x-mu-td align="right" :wrap="false">
+                        <a href="{{ route('faculty.travel.edit', $r) }}"
+                           class="rounded-lg px-3 py-1.5 text-xs font-medium text-green-700 hover:bg-green-50 transition-colors">แก้ไข</a>
+                        <form class="inline" method="POST" action="{{ route('faculty.travel.destroy', $r) }}" onsubmit="return confirm('ลบรายการนี้?');">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">ลบ</button>
+                        </form>
+                    </x-mu-td>
+                    @endunless
+                </x-mu-tr>
+            @empty
+                <x-mu-table-empty :columns="$readOnly ? 5 : 6" icon="vehicle" message="ยังไม่มีข้อมูลการเดินทาง" />
+            @endforelse
+        </tbody>
+    </x-mu-table>
 
     @unless($readOnly)
     @php

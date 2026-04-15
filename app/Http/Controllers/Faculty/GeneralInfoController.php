@@ -6,8 +6,8 @@ use App\Http\Controllers\Concerns\UsesFacultyContext;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Faculty\GeneralInfoRequest;
 use App\Models\Attachment;
-use App\Models\FacultyArea;
-use App\Models\FacultyPopulation;
+use App\Models\DepartmentArea;
+use App\Models\DepartmentPopulation;
 use App\Models\Location;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,7 +26,7 @@ class GeneralInfoController extends Controller
             abort_unless($user->canEditFacultyData() && $user->canAccessDepartment($this->contextDepartmentId($request)), 403);
         }
 
-        $faculty = $this->contextFaculty($request);
+        $faculty = $this->contextDepartment($request);
         $fiscalYear = $this->contextFiscalYear($request);
 
         $locationId = $request->session()->get('selected_location_id');
@@ -42,12 +42,12 @@ class GeneralInfoController extends Controller
             $request->session()->put('selected_location_id', $location->id);
         }
 
-        $area = FacultyArea::query()->firstOrNew([
+        $area = DepartmentArea::query()->firstOrNew([
             'department_id' => $faculty->id,
             'fiscal_year' => $fiscalYear,
         ]);
 
-        $population = FacultyPopulation::query()->firstOrNew([
+        $population = DepartmentPopulation::query()->firstOrNew([
             'department_id' => $faculty->id,
             'fiscal_year' => $fiscalYear,
         ]);
@@ -66,7 +66,7 @@ class GeneralInfoController extends Controller
         abort_unless($request->user()->canEditFacultyData(), 403);
         abort_unless($request->user()->canAccessDepartment($this->contextDepartmentId($request)), 403);
 
-        $faculty = $this->contextFaculty($request);
+        $faculty = $this->contextDepartment($request);
         $fiscalYear = $this->contextFiscalYear($request);
 
         $v = $request->validated();
@@ -86,7 +86,7 @@ class GeneralInfoController extends Controller
             'description' => $v['description'] ?? null,
         ]);
 
-        FacultyArea::query()->updateOrCreate(
+        DepartmentArea::query()->updateOrCreate(
             ['department_id' => $faculty->id, 'fiscal_year' => $fiscalYear],
             [
                 'total_area_sqm' => $v['total_area_sqm'] ?? null,
@@ -96,7 +96,7 @@ class GeneralInfoController extends Controller
             ]
         );
 
-        FacultyPopulation::query()->updateOrCreate(
+        DepartmentPopulation::query()->updateOrCreate(
             ['department_id' => $faculty->id, 'fiscal_year' => $fiscalYear],
             [
                 'students' => $v['students'] ?? 0,

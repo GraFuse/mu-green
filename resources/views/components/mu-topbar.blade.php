@@ -10,9 +10,7 @@
         class="mr-3 flex rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 md:hidden"
         aria-label="เปิดเมนู"
     >
-        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-        </svg>
+        <x-mu-icon name="menu" />
     </button>
 
     {{-- Left: breadcrumb context --}}
@@ -25,9 +23,7 @@
         @endforeach
         @if($facultyName)
             <span class="hidden items-center gap-1 text-gray-400 sm:flex">
-                <svg class="h-3.5 w-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-                </svg>
+                <x-mu-icon name="chevron-right" size="xs" class="shrink-0" />
                 <span class="text-gray-600">{{ $facultyName }}</span>
             </span>
         @endif
@@ -44,9 +40,7 @@
             @csrf
             <button type="submit"
                     class="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600">
-                <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
-                </svg>
+                <x-mu-icon name="logout" size="xs" />
                 ออกจากระบบ
             </button>
         </form>

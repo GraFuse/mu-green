@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MU Green — ระบบข้อมูลสิ่งแวดล้อม มหาวิทยาลัยมหิดล</title>
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
     <link rel="preconnect" href="https://fonts.bunny.net">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -43,12 +45,9 @@
 
     {{-- Content --}}
     <div class="relative flex min-h-screen flex-col items-center justify-center px-6 py-20 text-center">
-        {{-- Leaf icon badge --}}
+        {{-- Eco icon badge --}}
         <div class="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-green-700 shadow-lg">
-            <svg class="h-9 w-9 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" />
-                {{-- Use leaf/sprout alternative --}}
-            </svg>
+            <x-mu-eco-icon size="lg" class="text-white" />
         </div>
 
         {{-- Brand --}}
@@ -65,9 +64,7 @@
         <div class="mt-10">
             <a href="{{ route('login') }}"
                class="inline-flex items-center gap-2 rounded-xl bg-green-500 px-8 py-3 text-base font-semibold text-white shadow-lg transition hover:bg-green-400 focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-offset-2 focus:ring-offset-green-950">
-                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
-                </svg>
+                <x-mu-icon name="login" />
                 เข้าสู่ระบบ
             </a>
         </div>
@@ -76,20 +73,18 @@
         <div class="mt-20 grid w-full max-w-4xl grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             @php
                 $categories = [
-                    ['label' => 'พลังงานไฟฟ้า', 'color' => 'text-yellow-400', 'bg' => 'bg-yellow-900/30', 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="m3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z"/>'],
-                    ['label' => 'น้ำใช้', 'color' => 'text-blue-400', 'bg' => 'bg-blue-900/30', 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15M14.25 3.104c.251.023.501.05.75.082M19.8 15a2.25 2.25 0 0 1 .45 1.546 2.25 2.25 0 0 1-2.25 2.25H5.79a2.25 2.25 0 0 1-2.25-2.25c0-.526.166-1.038.45-1.546m13.8 0H4.2"/>'],
-                    ['label' => 'กากของเสีย', 'color' => 'text-orange-400', 'bg' => 'bg-orange-900/30', 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/>'],
-                    ['label' => 'การเดินทาง', 'color' => 'text-teal-400', 'bg' => 'bg-teal-900/30', 'icon' => '<path d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>'],
-                    ['label' => 'วัตถุดิบ', 'color' => 'text-green-400', 'bg' => 'bg-green-900/30', 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/>'],
-                    ['label' => 'การลงทุน', 'color' => 'text-emerald-400', 'bg' => 'bg-emerald-900/30', 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/>'],
+                    ['label' => 'พลังงานไฟฟ้า', 'color' => 'text-yellow-400', 'bg' => 'bg-yellow-900/30', 'icon' => 'bolt'],
+                    ['label' => 'น้ำใช้',         'color' => 'text-blue-400',   'bg' => 'bg-blue-900/30',   'icon' => 'water'],
+                    ['label' => 'กากของเสีย',    'color' => 'text-orange-400', 'bg' => 'bg-orange-900/30', 'icon' => 'trash'],
+                    ['label' => 'การเดินทาง',    'color' => 'text-teal-400',   'bg' => 'bg-teal-900/30',   'icon' => 'vehicle'],
+                    ['label' => 'วัตถุดิบ',       'color' => 'text-green-400',  'bg' => 'bg-green-900/30',  'icon' => 'box'],
+                    ['label' => 'การลงทุน',      'color' => 'text-emerald-400','bg' => 'bg-emerald-900/30','icon' => 'chart-bar'],
                 ];
             @endphp
 
             @foreach($categories as $cat)
                 <div class="flex flex-col items-center gap-2 rounded-2xl {{ $cat['bg'] }} p-4">
-                    <svg class="h-7 w-7 {{ $cat['color'] }}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                        {!! $cat['icon'] !!}
-                    </svg>
+                    <x-mu-icon :name="$cat['icon']" size="lg" class="{{ $cat['color'] }}" />
                     <span class="text-xs font-medium text-white/80">{{ $cat['label'] }}</span>
                 </div>
             @endforeach

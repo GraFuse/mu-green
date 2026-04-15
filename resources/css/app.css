@@ -68,6 +68,7 @@
     @apply text-sm;
 }
 .mu-choices .choices__list--dropdown .choices__input {
-    @apply border-b border-gray-100 px-3 py-2;
+    @apply border-b border-gray-100 px-4 py-3 text-sm;
+    width: 100% !important;
 }
 /* Remove arrow background — we keep only the CSS chevron via choices.js default */

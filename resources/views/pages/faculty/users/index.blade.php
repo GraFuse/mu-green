@@ -6,31 +6,40 @@
                 class="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">เพิ่มเจ้าหน้าที่คณะ</button>
         </div>
     </x-slot>
-    <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div class="overflow-x-auto">
-            <table class="min-w-full text-sm">
-                <thead class="bg-gray-50 dark:bg-gray-800"><tr>
-                    <th class="px-4 py-3">ชื่อ</th><th class="px-4 py-3">อีเมล</th><th class="px-4 py-3">บทบาท</th><th class="px-4 py-3">สถานะ</th><th class="px-4 py-3"></th>
-                </tr></thead>
-                <tbody>
-                    @foreach($users as $user)
-                        <tr class="border-t odd:bg-white even:bg-gray-50 dark:border-gray-800 dark:odd:bg-gray-900 dark:even:bg-gray-950">
-                            <td class="px-4 py-3 font-medium">{{ $user->name }}</td>
-                            <td class="px-4 py-3">{{ $user->email }}</td>
-                            <td class="px-4 py-3">{{ $user->roles->map->labelTh()->join(', ') }}</td>
-                            <td class="px-4 py-3">{{ $user->is_active ? 'Active' : 'Inactive' }}</td>
-                            <td class="px-4 py-3 text-right">
-                                @if($user->hasRole(\App\Enums\Role::FacultyStaff))
-                                    <a href="{{ route('faculty.team.users.edit', $user) }}" class="text-green-700 hover:underline">แก้ไข</a>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-        <div class="border-t px-4 py-3 dark:border-gray-800">{{ $users->links() }}</div>
-    </div>
+    <x-mu-table>
+        <x-slot:pagination>{{ $users->links() }}</x-slot:pagination>
+        <thead class="border-b border-gray-100 bg-gray-50">
+            <tr>
+                <x-mu-th>ชื่อ</x-mu-th>
+                <x-mu-th>อีเมล</x-mu-th>
+                <x-mu-th>บทบาท</x-mu-th>
+                <x-mu-th>สถานะ</x-mu-th>
+                <x-mu-th></x-mu-th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($users as $user)
+                <x-mu-tr>
+                    <x-mu-td class="font-medium">{{ $user->name }}</x-mu-td>
+                    <x-mu-td muted>{{ $user->email }}</x-mu-td>
+                    <x-mu-td muted>{{ $user->roles->map->labelTh()->join(', ') }}</x-mu-td>
+                    <x-mu-td>
+                        @if($user->is_active)
+                            <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Active</span>
+                        @else
+                            <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500">Inactive</span>
+                        @endif
+                    </x-mu-td>
+                    <x-mu-td align="right" :wrap="false">
+                        @if($user->hasRole(\App\Enums\Role::FacultyStaff))
+                            <a href="{{ route('faculty.team.users.edit', $user) }}"
+                               class="rounded-lg px-3 py-1.5 text-xs font-medium text-green-700 hover:bg-green-50 transition-colors">แก้ไข</a>
+                        @endif
+                    </x-mu-td>
+                </x-mu-tr>
+            @endforeach
+        </tbody>
+    </x-mu-table>
 
     <x-mu-modal name="create-faculty-user" title="เพิ่มเจ้าหน้าที่คณะ" maxWidth="md">
         <form method="POST" action="{{ route('faculty.team.users.store') }}" class="grid gap-4">

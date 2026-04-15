@@ -16,44 +16,47 @@
         <button type="submit" class="rounded-lg bg-gray-800 px-3 py-2 text-sm text-white hover:bg-gray-900">ค้นหา</button>
     </form>
 
-    <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div class="overflow-x-auto">
-            <table class="min-w-full text-sm">
-                <thead class="bg-gray-50 text-left dark:bg-gray-800">
-                    <tr>
-                        <th class="px-4 py-3"><a href="{{ request()->fullUrlWithQuery(['sort'=>'name','dir'=>request('sort')==='name'&&request('dir')==='asc'?'desc':'asc']) }}">ชื่อรายการ</a></th>
-                        <th class="px-4 py-3">หมวดหมู่</th>
-                        <th class="px-4 py-3">จำนวน</th>
-                        <th class="px-4 py-3">ราคา</th>
-                        <th class="px-4 py-3">จัดซื้อโดย</th>
-                        <th class="px-4 py-3">ขนส่ง</th>
-                        <th class="px-4 py-3"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($items as $row)
-                        <tr class="border-t odd:bg-white even:bg-gray-50 dark:border-gray-800 dark:odd:bg-gray-900 dark:even:bg-gray-950">
-                            <td class="px-4 py-3 font-medium">{{ $row->name }}</td>
-                            <td class="px-4 py-3">{{ $row->category?->name_th }}</td>
-                            <td class="px-4 py-3">{{ $row->quantity }} {{ $row->unit }}</td>
-                            <td class="px-4 py-3">{{ number_format((float) $row->price, 2) }}</td>
-                            <td class="px-4 py-3">{{ $row->purchased_by === 'self' ? 'ส่วนงาน' : 'ผู้จ้างเหมา' }}</td>
-                            <td class="px-4 py-3">{{ $row->transport_method }}</td>
-                            <td class="px-4 py-3 text-right">
-                                @unless($readOnly)
-                                    <a href="{{ route('faculty.procurement.edit', $row) }}" class="text-green-700 hover:underline">แก้ไข</a>
-                                    <form class="inline" method="POST" action="{{ route('faculty.procurement.destroy', $row) }}" onsubmit="return confirm('ลบ?');">@csrf @method('DELETE')<button class="ml-2 text-red-600 hover:underline" type="submit">ลบ</button></form>
-                                @endunless
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="7" class="px-4 py-8 text-center text-gray-500">ยังไม่มีข้อมูล</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        <div class="border-t px-4 py-3 dark:border-gray-800">{{ $items->links() }}</div>
-    </div>
+    <x-mu-table>
+        <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
+        <thead class="border-b border-gray-100 bg-gray-50">
+            <tr>
+                <x-mu-th>
+                    <a href="{{ request()->fullUrlWithQuery(['sort'=>'name','dir'=>request('sort')==='name'&&request('dir')==='asc'?'desc':'asc']) }}"
+                       class="hover:text-gray-700">ชื่อรายการ</a>
+                </x-mu-th>
+                <x-mu-th>หมวดหมู่</x-mu-th>
+                <x-mu-th align="right">จำนวน</x-mu-th>
+                <x-mu-th align="right">ราคา (฿)</x-mu-th>
+                <x-mu-th>จัดซื้อโดย</x-mu-th>
+                <x-mu-th>ขนส่ง</x-mu-th>
+                @unless($readOnly)<x-mu-th></x-mu-th>@endunless
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($items as $row)
+                <x-mu-tr>
+                    <x-mu-td class="font-medium">{{ $row->name }}</x-mu-td>
+                    <x-mu-td muted>{{ $row->category?->name_th ?? '—' }}</x-mu-td>
+                    <x-mu-td align="right" mono>{{ $row->quantity }} {{ $row->unit }}</x-mu-td>
+                    <x-mu-td align="right" mono>{{ number_format((float) $row->price, 2) }}</x-mu-td>
+                    <x-mu-td muted>{{ $row->purchased_by === 'self' ? 'ส่วนงาน' : 'ผู้จ้างเหมา' }}</x-mu-td>
+                    <x-mu-td muted>{{ $row->transport_method }}</x-mu-td>
+                    @unless($readOnly)
+                    <x-mu-td align="right" :wrap="false">
+                        <a href="{{ route('faculty.procurement.edit', $row) }}"
+                           class="rounded-lg px-3 py-1.5 text-xs font-medium text-green-700 hover:bg-green-50 transition-colors">แก้ไข</a>
+                        <form class="inline" method="POST" action="{{ route('faculty.procurement.destroy', $row) }}" onsubmit="return confirm('ลบรายการนี้?');">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">ลบ</button>
+                        </form>
+                    </x-mu-td>
+                    @endunless
+                </x-mu-tr>
+            @empty
+                <x-mu-table-empty :columns="$readOnly ? 6 : 7" icon="box" message="ยังไม่มีข้อมูลวัตถุดิบ" />
+            @endforelse
+        </tbody>
+    </x-mu-table>
 
     @unless($readOnly)
     <x-mu-modal name="create-procurement" title="เพิ่มรายการจัดซื้อ" maxWidth="xl">

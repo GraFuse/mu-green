@@ -9,34 +9,40 @@
         </div>
     </x-slot>
     <x-mu-import-export-stub />
-    <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div class="overflow-x-auto">
-            <table class="min-w-full text-sm">
-                <thead class="bg-gray-50 dark:bg-gray-800"><tr>
-                    <th class="px-4 py-3">ชื่อ</th><th class="px-4 py-3">จำนวน</th><th class="px-4 py-3">ราคา</th><th class="px-4 py-3">GHG (tCO₂e)</th><th class="px-4 py-3"></th>
-                </tr></thead>
-                <tbody>
-                    @forelse($records as $r)
-                        <tr class="border-t odd:bg-white even:bg-gray-50 dark:border-gray-800 dark:odd:bg-gray-900 dark:even:bg-gray-950">
-                            <td class="px-4 py-3 font-medium">{{ $r->name }}</td>
-                            <td class="px-4 py-3">{{ $r->quantity }} {{ $r->unit }}</td>
-                            <td class="px-4 py-3">{{ $r->price }}</td>
-                            <td class="px-4 py-3 text-xs">ผลิต: {{ $r->ghg_production }} / ใช้: {{ $r->ghg_use }} / กำจัด: {{ $r->ghg_disposal }}</td>
-                            <td class="px-4 py-3 text-right">
-                                @unless($readOnly)
-                                    <a href="{{ route('faculty.products.edit', $r) }}" class="text-green-700 hover:underline">แก้ไข</a>
-                                    <form class="inline" method="POST" action="{{ route('faculty.products.destroy', $r) }}" onsubmit="return confirm('ลบ?');">@csrf @method('DELETE')<button type="submit" class="ml-2 text-red-600 hover:underline">ลบ</button></form>
-                                @endunless
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="px-4 py-8 text-center text-gray-500">ยังไม่มีข้อมูล</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        <div class="border-t px-4 py-3 dark:border-gray-800">{{ $records->links() }}</div>
-    </div>
+    <x-mu-table>
+        <x-slot:pagination>{{ $records->links() }}</x-slot:pagination>
+        <thead class="border-b border-gray-100 bg-gray-50">
+            <tr>
+                <x-mu-th>ชื่อ</x-mu-th>
+                <x-mu-th align="right">จำนวน</x-mu-th>
+                <x-mu-th align="right">ราคา (฿)</x-mu-th>
+                <x-mu-th>GHG (tCO₂e)</x-mu-th>
+                @unless($readOnly)<x-mu-th></x-mu-th>@endunless
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($records as $r)
+                <x-mu-tr>
+                    <x-mu-td class="font-medium">{{ $r->name }}</x-mu-td>
+                    <x-mu-td align="right" mono>{{ $r->quantity }} {{ $r->unit }}</x-mu-td>
+                    <x-mu-td align="right" mono>{{ number_format((float) $r->price, 2) }}</x-mu-td>
+                    <x-mu-td muted class="text-xs">ผลิต: {{ $r->ghg_production }} / ใช้: {{ $r->ghg_use }} / กำจัด: {{ $r->ghg_disposal }}</x-mu-td>
+                    @unless($readOnly)
+                    <x-mu-td align="right" :wrap="false">
+                        <a href="{{ route('faculty.products.edit', $r) }}"
+                           class="rounded-lg px-3 py-1.5 text-xs font-medium text-green-700 hover:bg-green-50 transition-colors">แก้ไข</a>
+                        <form class="inline" method="POST" action="{{ route('faculty.products.destroy', $r) }}" onsubmit="return confirm('ลบรายการนี้?');">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">ลบ</button>
+                        </form>
+                    </x-mu-td>
+                    @endunless
+                </x-mu-tr>
+            @empty
+                <x-mu-table-empty :columns="$readOnly ? 4 : 5" icon="tag" message="ยังไม่มีข้อมูลสินค้า" />
+            @endforelse
+        </tbody>
+    </x-mu-table>
     <p class="mt-4 text-sm text-gray-500">คำนวณ GHG — Phase 2</p>
 
     @unless($readOnly)

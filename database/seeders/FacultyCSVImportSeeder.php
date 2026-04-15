@@ -13,7 +13,10 @@ class FacultyCSVImportSeeder extends Seeder
 {
     public function run(): void
     {
-        $university = University::query()->firstOrFail();
+        $university = University::firstOrCreate(
+            ['name_th' => 'มหาวิทยาลัยมหิดล'],
+            ['name_en' => 'Mahidol University']
+        );
 
         $csvPath = storage_path('csv/ส่วนงาน.csv');
         $handle = fopen($csvPath, 'r');
@@ -65,10 +68,12 @@ class FacultyCSVImportSeeder extends Seeder
             }
 
             Department::firstOrCreate(
-                ['name_th' => $unitName],
                 [
-                    'campus_id'         => $campusCache[$location]->id,
-                    'faculty_id'  => $facultyId,
+                    'name_th'   => $unitName,
+                    'campus_id' => $campusCache[$location]->id,
+                ],
+                [
+                    'faculty_id'        => $facultyId,
                     'operation_type_id' => $operationTypeId,
                 ]
             );

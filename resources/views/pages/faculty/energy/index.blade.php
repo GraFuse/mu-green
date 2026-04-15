@@ -25,35 +25,44 @@
         <input type="search" name="q" value="{{ request('q') }}" placeholder="ค้นหาแหล่ง" class="rounded-lg border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-800" />
         <button class="rounded-lg bg-gray-800 px-3 py-2 text-sm text-white" type="submit">กรอง</button>
     </form>
-    <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div class="overflow-x-auto">
-            <table class="min-w-full text-sm">
-                <thead class="bg-gray-50 dark:bg-gray-800"><tr>
-                    <th class="px-4 py-3">เดือน</th><th class="px-4 py-3">ประเภท</th><th class="px-4 py-3">แหล่ง</th><th class="px-4 py-3">kWh</th><th class="px-4 py-3">อาคาร</th><th class="px-4 py-3"></th>
-                </tr></thead>
-                <tbody>
-                    @forelse($records as $r)
-                        <tr class="border-t odd:bg-white even:bg-gray-50 dark:border-gray-800 dark:odd:bg-gray-900 dark:even:bg-gray-950">
-                            <td class="px-4 py-3">{{ $r->month }}</td>
-                            <td class="px-4 py-3">{{ $r->energy_type->labelTh() }}</td>
-                            <td class="px-4 py-3">{{ $r->source }}</td>
-                            <td class="px-4 py-3">{{ $r->quantity_kwh }}</td>
-                            <td class="px-4 py-3">{{ $r->buildings->pluck('name')->join(', ') }}</td>
-                            <td class="px-4 py-3 text-right">
-                                @unless($readOnly)
-                                    <a href="{{ route('faculty.energy.edit', $r) }}" class="text-green-700 hover:underline">แก้ไข</a>
-                                    <form class="inline" method="POST" action="{{ route('faculty.energy.destroy', $r) }}" onsubmit="return confirm('ลบ?');">@csrf @method('DELETE')<button type="submit" class="ml-2 text-red-600 hover:underline">ลบ</button></form>
-                                @endunless
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">ยังไม่มีข้อมูล</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        <div class="border-t px-4 py-3 dark:border-gray-800">{{ $records->links() }}</div>
-    </div>
+    <x-mu-table>
+        <x-slot:pagination>{{ $records->links() }}</x-slot:pagination>
+        <thead class="border-b border-gray-100 bg-gray-50">
+            <tr>
+                <x-mu-th>เดือน</x-mu-th>
+                <x-mu-th>ประเภท</x-mu-th>
+                <x-mu-th>แหล่ง</x-mu-th>
+                <x-mu-th align="right">kWh</x-mu-th>
+                <x-mu-th>อาคาร</x-mu-th>
+                @unless($readOnly)<x-mu-th></x-mu-th>@endunless
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($records as $r)
+                <x-mu-tr>
+                    <x-mu-td mono>{{ $r->month }}</x-mu-td>
+                    <x-mu-td>{{ $r->energy_type->labelTh() }}</x-mu-td>
+                    <x-mu-td>{{ $r->source }}</x-mu-td>
+                    <x-mu-td align="right" mono>{{ number_format($r->quantity_kwh, 2) }}</x-mu-td>
+                    <x-mu-td muted>{{ $r->buildings->pluck('name')->join(', ') ?: '—' }}</x-mu-td>
+                    @unless($readOnly)
+                    <x-mu-td align="right" :wrap="false">
+                        <a href="{{ route('faculty.energy.edit', $r) }}"
+                           class="rounded-lg px-3 py-1.5 text-xs font-medium text-green-700 hover:bg-green-50 transition-colors">แก้ไข</a>
+                        <form class="inline" method="POST" action="{{ route('faculty.energy.destroy', $r) }}"
+                              onsubmit="return confirm('ลบรายการนี้?');">
+                            @csrf @method('DELETE')
+                            <button type="submit"
+                                class="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">ลบ</button>
+                        </form>
+                    </x-mu-td>
+                    @endunless
+                </x-mu-tr>
+            @empty
+                <x-mu-table-empty :columns="$readOnly ? 5 : 6" icon="bolt" message="ยังไม่มีข้อมูลพลังงาน" />
+            @endforelse
+        </tbody>
+    </x-mu-table>
     <p class="mt-4 text-sm text-gray-500">คำนวณ GHG — Phase 2</p>
 
     @unless($readOnly)

@@ -17,39 +17,39 @@
         @endif
     </form>
 
-    <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div class="overflow-x-auto">
-            <table class="min-w-full text-sm">
-                <thead class="sticky top-0 bg-gray-50 text-left dark:bg-gray-800">
-                    <tr>
-                        <th class="px-4 py-3">ชื่อส่วนงาน</th>
-                        <th class="px-4 py-3">คณะ</th>
-                        <th class="px-4 py-3">วิทยาเขต</th>
-                        <th class="px-4 py-3">ประเภทการดำเนินงาน</th>
-                        <th class="px-4 py-3"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($departments as $department)
-                        <tr class="border-t border-gray-100 odd:bg-white even:bg-gray-50 dark:border-gray-800 dark:odd:bg-gray-900 dark:even:bg-gray-950">
-                            <td class="px-4 py-3 font-medium">{{ $department->name_th }}</td>
-                            <td class="px-4 py-3 text-gray-600 dark:text-gray-400">{{ $department->faculty?->name_th ?? '—' }}</td>
-                            <td class="px-4 py-3">{{ $department->campus?->name_th ?? '—' }}</td>
-                            <td class="px-4 py-3">{{ $department->operationType?->name_th ?? '—' }}</td>
-                            <td class="px-4 py-3 text-right">
-                                <button type="button"
-                                    x-data
-                                    @click="$dispatch('open-modal', 'edit-department-{{ $department->id }}')"
-                                    class="text-green-700 hover:underline dark:text-green-400">แก้ไข</button>
-                                <form action="{{ route('admin.departments.destroy', $department) }}" method="POST" class="inline"
-                                    onsubmit="return confirm('ลบส่วนงาน &quot;{{ $department->name_th }}&quot; ?');">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="ml-2 text-red-600 hover:underline">ลบ</button>
-                                </form>
-                            </td>
-                        </tr>
+    <x-mu-table>
+        <x-slot:pagination>{{ $departments->links() }}</x-slot:pagination>
+        <thead class="border-b border-gray-100 bg-gray-50">
+            <tr>
+                <x-mu-th>ชื่อส่วนงาน</x-mu-th>
+                <x-mu-th>คณะ</x-mu-th>
+                <x-mu-th>วิทยาเขต</x-mu-th>
+                <x-mu-th>ประเภทการดำเนินงาน</x-mu-th>
+                <x-mu-th></x-mu-th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($departments as $department)
+                <x-mu-tr>
+                    <x-mu-td class="font-medium">{{ $department->name_th }}</x-mu-td>
+                    <x-mu-td muted>{{ $department->faculty?->name_th ?? '—' }}</x-mu-td>
+                    <x-mu-td muted>{{ $department->campus?->name_th ?? '—' }}</x-mu-td>
+                    <x-mu-td muted>{{ $department->operationType?->name_th ?? '—' }}</x-mu-td>
+                    <x-mu-td align="right" :wrap="false">
+                        <button type="button"
+                            x-data
+                            @click="$dispatch('open-modal', 'edit-department-{{ $department->id }}')"
+                            class="rounded-lg px-3 py-1.5 text-xs font-medium text-green-700 hover:bg-green-50 transition-colors">แก้ไข</button>
+                        <form action="{{ route('admin.departments.destroy', $department) }}" method="POST" class="inline"
+                            onsubmit="return confirm('ลบส่วนงาน &quot;{{ $department->name_th }}&quot; ?');">
+                            @csrf @method('DELETE')
+                            <button type="submit"
+                                class="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">ลบ</button>
+                        </form>
+                    </x-mu-td>
+                </x-mu-tr>
 
-                        {{-- Edit modal per row --}}
+                {{-- Edit modal per row --}}
                         <x-mu-modal name="edit-department-{{ $department->id }}" title="แก้ไขส่วนงาน" maxWidth="lg">
                             <form id="edit-department-form-{{ $department->id }}"
                                   method="POST"
@@ -99,13 +99,10 @@
                             </x-slot:footer>
                         </x-mu-modal>
                     @empty
-                        <tr><td colspan="5" class="px-4 py-8 text-center text-gray-500">ยังไม่มีข้อมูล</td></tr>
+                        <x-mu-table-empty :columns="5" />
                     @endforelse
-                </tbody>
-            </table>
-        </div>
-        <div class="border-t border-gray-100 px-4 py-3 dark:border-gray-800">{{ $departments->links() }}</div>
-    </div>
+        </tbody>
+    </x-mu-table>
 
     {{-- Create modal --}}
     <x-mu-modal name="create-department" title="เพิ่มส่วนงาน" maxWidth="lg">

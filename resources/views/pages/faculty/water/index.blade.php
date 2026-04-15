@@ -19,34 +19,40 @@
         <input type="search" name="q" value="{{ request('q') }}" class="rounded-lg border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-800" placeholder="ค้นหา" />
         <button class="rounded-lg bg-gray-800 px-3 py-2 text-sm text-white" type="submit">กรอง</button>
     </form>
-    <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div class="overflow-x-auto">
-            <table class="min-w-full text-sm">
-                <thead class="bg-gray-50 dark:bg-gray-800"><tr>
-                    <th class="px-4 py-3">เดือน</th><th class="px-4 py-3">แหล่งน้ำ</th><th class="px-4 py-3">m³</th><th class="px-4 py-3">อาคาร</th><th class="px-4 py-3"></th>
-                </tr></thead>
-                <tbody>
-                    @forelse($records as $r)
-                        <tr class="border-t odd:bg-white even:bg-gray-50 dark:border-gray-800 dark:odd:bg-gray-900 dark:even:bg-gray-950">
-                            <td class="px-4 py-3">{{ $r->month }}</td>
-                            <td class="px-4 py-3">{{ $r->water_source }}</td>
-                            <td class="px-4 py-3">{{ $r->quantity_m3 }}</td>
-                            <td class="px-4 py-3">{{ $r->buildings->pluck('name')->join(', ') }}</td>
-                            <td class="px-4 py-3 text-right">
-                                @unless($readOnly)
-                                    <a href="{{ route('faculty.water.edit', $r) }}" class="text-green-700 hover:underline">แก้ไข</a>
-                                    <form class="inline" method="POST" action="{{ route('faculty.water.destroy', $r) }}" onsubmit="return confirm('ลบ?');">@csrf @method('DELETE')<button type="submit" class="ml-2 text-red-600 hover:underline">ลบ</button></form>
-                                @endunless
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="px-4 py-8 text-center text-gray-500">ยังไม่มีข้อมูล</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        <div class="border-t px-4 py-3 dark:border-gray-800">{{ $records->links() }}</div>
-    </div>
+    <x-mu-table>
+        <x-slot:pagination>{{ $records->links() }}</x-slot:pagination>
+        <thead class="border-b border-gray-100 bg-gray-50">
+            <tr>
+                <x-mu-th>เดือน</x-mu-th>
+                <x-mu-th>แหล่งน้ำ</x-mu-th>
+                <x-mu-th align="right">m³</x-mu-th>
+                <x-mu-th>อาคาร</x-mu-th>
+                @unless($readOnly)<x-mu-th></x-mu-th>@endunless
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($records as $r)
+                <x-mu-tr>
+                    <x-mu-td mono>{{ $r->month }}</x-mu-td>
+                    <x-mu-td>{{ $r->water_source }}</x-mu-td>
+                    <x-mu-td align="right" mono>{{ number_format($r->quantity_m3, 2) }}</x-mu-td>
+                    <x-mu-td muted>{{ $r->buildings->pluck('name')->join(', ') ?: '—' }}</x-mu-td>
+                    @unless($readOnly)
+                    <x-mu-td align="right" :wrap="false">
+                        <a href="{{ route('faculty.water.edit', $r) }}"
+                           class="rounded-lg px-3 py-1.5 text-xs font-medium text-green-700 hover:bg-green-50 transition-colors">แก้ไข</a>
+                        <form class="inline" method="POST" action="{{ route('faculty.water.destroy', $r) }}" onsubmit="return confirm('ลบรายการนี้?');">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">ลบ</button>
+                        </form>
+                    </x-mu-td>
+                    @endunless
+                </x-mu-tr>
+            @empty
+                <x-mu-table-empty :columns="$readOnly ? 4 : 5" icon="water" message="ยังไม่มีข้อมูลน้ำใช้" />
+            @endforelse
+        </tbody>
+    </x-mu-table>
 
     @unless($readOnly)
     <x-mu-modal name="create-water" title="เพิ่มน้ำใช้" maxWidth="xl">
